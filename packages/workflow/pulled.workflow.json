@@ -1,0 +1,71 @@
+{
+  "id": "8c566683-4dc1-4e25-b3fb-750ef2fafcb0",
+  "name": "Sample via CLI",
+  "workflow": {
+    "nodes": [
+      {
+        "id": "trigger-1",
+        "name": "Manual start",
+        "type": "trigger",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "parameters": {}
+      },
+      {
+        "id": "http-1",
+        "name": "Fetch todo",
+        "type": "http",
+        "position": {
+          "x": 240,
+          "y": 0
+        },
+        "parameters": {
+          "url": "https://jsonplaceholder.typicode.com/todos/1",
+          "method": "GET",
+          "headers": {},
+          "timeoutMs": 10000,
+          "retries": 2,
+          "retryDelayMs": 500,
+          "retryOn": [
+            408,
+            425,
+            429,
+            500,
+            502,
+            503,
+            504
+          ],
+          "splitResponseItems": true
+        }
+      },
+      {
+        "id": "end-1",
+        "name": "Done",
+        "type": "end",
+        "position": {
+          "x": 480,
+          "y": 0
+        },
+        "parameters": {}
+      }
+    ],
+    "active": true,
+    "settings": {},
+    "connections": [
+      {
+        "source": "trigger-1",
+        "target": "http-1",
+        "sourceHandle": "out-1",
+        "targetHandle": "in-1"
+      },
+      {
+        "source": "http-1",
+        "target": "end-1",
+        "sourceHandle": "out-1",
+        "targetHandle": "in-1"
+      }
+    ]
+  }
+}

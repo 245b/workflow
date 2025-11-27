@@ -1,0 +1,103 @@
+{
+  "nodes": [
+    {
+      "id": "node-1",
+      "type": "trigger",
+      "name": "Manual",
+      "parameters": {},
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "node-2",
+      "type": "llm",
+      "name": "Deepseek LLM",
+      "parameters": {
+        "url": "https://api.deepseek.com/v1/chat/completions",
+        "model": "deepseek-chat",
+        "apiKey": "sk-2c9d35e22351463b97e0af0ebf23f170",
+        "headers": {},
+        "prompt": "List the 3 biggest things in the world. Return each as a short line.",
+        "temperature": 0.7,
+        "responsePath": "choices.0.message.content",
+        "timeoutMs": 20000,
+        "retries": 2,
+        "retryDelayMs": 500,
+        "splitChoices": true,
+        "method": "POST",
+        "usePrompt": false
+      },
+      "position": {
+        "x": 240,
+        "y": 120
+      }
+    },
+    {
+      "id": "node-3",
+      "type": "http",
+      "name": "Serper Search",
+      "parameters": {
+        "url": "https://google.serper.dev/search",
+        "method": "POST",
+        "headers": {
+          "X-API-KEY": "67fee267efd30e515e102a1f9cf5565a940088be",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "q": "{{item.text}}"
+        },
+        "timeoutMs": 10000,
+        "retries": 2,
+        "retryDelayMs": 500,
+        "retryOn": [
+          408,
+          425,
+          429,
+          500,
+          502,
+          503,
+          504
+        ],
+        "splitResponseItems": false
+      },
+      "position": {
+        "x": 480,
+        "y": 0
+      }
+    },
+    {
+      "id": "node-4",
+      "type": "end",
+      "name": "Finish",
+      "parameters": {},
+      "position": {
+        "x": 720,
+        "y": 120
+      }
+    }
+  ],
+  "connections": [
+    {
+      "source": "node-1",
+      "sourceHandle": "out-1",
+      "target": "node-2",
+      "targetHandle": "in-1"
+    },
+    {
+      "source": "node-2",
+      "sourceHandle": "out-1",
+      "target": "node-3",
+      "targetHandle": "in-1"
+    },
+    {
+      "source": "node-3",
+      "sourceHandle": "out-1",
+      "target": "node-4",
+      "targetHandle": "in-1"
+    }
+  ],
+  "active": false,
+  "settings": {}
+}

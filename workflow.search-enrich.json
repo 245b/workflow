@@ -1,0 +1,603 @@
+{
+    "active":  true,
+    "connections":  [
+                        {
+                            "target":  "loop-poller",
+                            "sourceHandle":  "out-1",
+                            "source":  "webhook-ingest",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "loop-poller",
+                            "sourceHandle":  "out-1",
+                            "source":  "schedule-nightly",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "action-normalize",
+                            "sourceHandle":  "out-1",
+                            "source":  "loop-poller",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "http-search",
+                            "sourceHandle":  "out-1",
+                            "source":  "action-normalize",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "http-status",
+                            "sourceHandle":  "out-1",
+                            "source":  "action-normalize",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "action-collect",
+                            "sourceHandle":  "out-1",
+                            "source":  "http-search",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "action-collect",
+                            "sourceHandle":  "out-1",
+                            "source":  "http-status",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "llm-main",
+                            "sourceHandle":  "out-1",
+                            "source":  "action-collect",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "action-llm",
+                            "sourceHandle":  "out-1",
+                            "source":  "llm-main",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "plan-actions",
+                            "sourceHandle":  "out-1",
+                            "source":  "action-llm",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "condition-content",
+                            "sourceHandle":  "out-1",
+                            "source":  "action-llm",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "action-metadata",
+                            "sourceHandle":  "out-branch-1",
+                            "source":  "condition-content",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "action-retry",
+                            "sourceHandle":  "out-branch-2",
+                            "source":  "condition-content",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "action-alert",
+                            "sourceHandle":  "out-branch-3",
+                            "source":  "condition-content",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "llm-retry",
+                            "sourceHandle":  "out-1",
+                            "source":  "action-retry",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "action-llm-retry",
+                            "sourceHandle":  "out-1",
+                            "source":  "llm-retry",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "plan-actions",
+                            "sourceHandle":  "out-1",
+                            "source":  "action-llm-retry",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "action-metadata",
+                            "sourceHandle":  "out-1",
+                            "source":  "action-llm-retry",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "condition-status",
+                            "sourceHandle":  "out-1",
+                            "source":  "action-metadata",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "http-fail",
+                            "sourceHandle":  "out-1",
+                            "source":  "action-alert",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "http-fail",
+                            "sourceHandle":  "out-branch-1",
+                            "source":  "condition-status",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "action-complete",
+                            "sourceHandle":  "out-branch-2",
+                            "source":  "condition-status",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "http-notify-pending",
+                            "sourceHandle":  "out-branch-3",
+                            "source":  "condition-status",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "http-notify",
+                            "sourceHandle":  "out-1",
+                            "source":  "action-complete",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "end-llm",
+                            "sourceHandle":  "out-1",
+                            "source":  "http-notify",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "end-retry",
+                            "sourceHandle":  "out-1",
+                            "source":  "http-notify-pending",
+                            "targetHandle":  "in-1"
+                        },
+                        {
+                            "target":  "end-empty",
+                            "sourceHandle":  "out-1",
+                            "source":  "http-fail",
+                            "targetHandle":  "in-1"
+                        }
+                    ],
+    "settings":  {
+
+                 },
+    "nodes":  [
+                  {
+                      "position":  {
+                                       "y":  0,
+                                       "x":  0
+                                   },
+                      "name":  "Webhook Ingest",
+                      "id":  "webhook-ingest",
+                      "type":  "webhook",
+                      "parameters":  {
+                                         "timestampHeader":  "x-workflow-ts",
+                                         "signatureHeader":  "x-workflow-sig",
+                                         "toleranceSeconds":  1200,
+                                         "secret":  "cli-demo-secret",
+                                         "idempotencyHeader":  "x-workflowing-id",
+                                         "idempotencyTtlSeconds":  3600,
+                                         "maxBodyBytes":  262144
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  120,
+                                       "x":  0
+                                   },
+                      "name":  "Nightly Replay",
+                      "id":  "schedule-nightly",
+                      "type":  "schedule",
+                      "parameters":  {
+                                         "cron":  "0 2 * * *"
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  0,
+                                       "x":  240
+                                   },
+                      "name":  "Loop Poller",
+                      "id":  "loop-poller",
+                      "type":  "loop",
+                      "parameters":  {
+                                         "includeOutput":  true,
+                                         "stopField":  "status",
+                                         "stopValues":  [
+                                                            "complete",
+                                                            "failed",
+                                                            "missing"
+                                                        ],
+                                         "stopTimeoutSeconds":  900,
+                                         "maxIterations":  5,
+                                         "mode":  "interval",
+                                         "initialDelayMs":  500,
+                                         "intervalMs":  2000,
+                                         "continueOnError":  true
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  0,
+                                       "x":  480
+                                   },
+                      "name":  "Normalize Input",
+                      "id":  "action-normalize",
+                      "type":  "action",
+                      "parameters":  {
+                                         "query":  "{{item.body.query}}",
+                                         "triggeredAt":  "{{item.triggeredAt}}",
+                                         "payload":  "{{item.body}}",
+                                         "idempotencyKey":  "{{headers.x-workflowing-id}}"
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  0,
+                                       "x":  720
+                                   },
+                      "name":  "Serper Search",
+                      "id":  "http-search",
+                      "type":  "http",
+                      "parameters":  {
+                                         "body":  {
+                                                      "q":  "{{item.query}}",
+                                                      "num":  5,
+                                                      "hl":  "en",
+                                                      "gl":  "us"
+                                                  },
+                                         "timeoutMs":  9000,
+                                         "retryDelayMs":  500,
+                                         "method":  "POST",
+                                         "retries":  2,
+                                         "url":  "https://google.serper.dev/search",
+                                         "headers":  {
+                                                         "X-API-KEY":  "67fee267efd30e515e102a1f9cf5565a940088be",
+                                                         "Content-Type":  "application/json"
+                                                     }
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  180,
+                                       "x":  720
+                                   },
+                      "name":  "Status Probe",
+                      "id":  "http-status",
+                      "type":  "http",
+                      "parameters":  {
+                                         "body":  {
+                                                      "iteration":  "{{nodes.loop-poller.output.loop.iteration}}",
+                                                      "status":  "processing"
+                                                  },
+                                         "timeoutMs":  7000,
+                                         "retryDelayMs":  300,
+                                         "method":  "POST",
+                                         "retries":  1,
+                                         "url":  "https://httpbin.org/anything/status-check",
+                                         "headers":  {
+                                                         "Content-Type":  "application/json"
+                                                     }
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  60,
+                                       "x":  960
+                                   },
+                      "name":  "Collect Context",
+                      "id":  "action-collect",
+                      "type":  "action",
+                      "parameters":  {
+                                         "query":  "{{item.query}}",
+                                         "results":  "{{nodes.http-search.output.body.organic}}",
+                                         "loopIteration":  "{{nodes.loop-poller.output.loop.iteration}}",
+                                         "statusProbeBody":  "{{nodes.http-status.output.body}}",
+                                         "rawSearch":  "{{nodes.http-search.output.body}}",
+                                         "statusProbeStatus":  "{{nodes.http-status.output.status}}",
+                                         "loopStarted":  "{{nodes.loop-poller.output.loop.startedAt}}",
+                                         "httpStatus":  "{{nodes.http-search.output.status}}"
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  60,
+                                       "x":  1200
+                                   },
+                      "name":  "Summarize Hits",
+                      "id":  "llm-main",
+                      "type":  "llm",
+                      "parameters":  {
+                                         "url":  "https://api.deepseek.com/chat/completions",
+                                         "retryDelayMs":  800,
+                                         "retries":  1,
+                                         "maxTokens":  400,
+                                         "timeoutMs":  18000,
+                                         "apiKey":  "sk-2c9d35e22351463b97e0af0ebf23f170",
+                                         "system":  "You are a terse researcher. Return 2-4 bullet sentences; avoid fluff.",
+                                         "model":  "deepseek-chat",
+                                         "prompt":  "Summarize the search hits for \"{{item.query}}\". Use the JSON results: {{item.results}}. Provide a concise answer and short ranking.",
+                                         "temperature":  0.3
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  60,
+                                       "x":  1440
+                                   },
+                      "name":  "Shape LLM Output",
+                      "id":  "action-llm",
+                      "type":  "action",
+                      "parameters":  {
+                                         "query":  "{{nodes.action-collect.output.query}}",
+                                         "results":  "{{nodes.action-collect.output.results}}",
+                                         "loopIteration":  "{{nodes.action-collect.output.loopIteration}}",
+                                         "statusProbeStatus":  "{{nodes.action-collect.output.statusProbeStatus}}",
+                                         "summary":  "{{item.text}}",
+                                         "llm":  {
+                                                     "finishReason":  "{{item.raw.choices.0.finish_reason}}",
+                                                     "model":  "{{item.model}}",
+                                                     "answer":  "{{item.text}}"
+                                                 },
+                                         "route":  "llm_ok",
+                                         "httpStatus":  "{{nodes.action-collect.output.httpStatus}}"
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  60,
+                                       "x":  1680
+                                   },
+                      "name":  "Plan Actions",
+                      "id":  "plan-actions",
+                      "type":  "plan",
+                      "parameters":  {
+                                         "title":  "Action Items",
+                                         "maxSteps":  6,
+                                         "delimiter":  "\\n",
+                                         "sourcePath":  "summary"
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  240,
+                                       "x":  1680
+                                   },
+                      "name":  "Content Router",
+                      "id":  "condition-content",
+                      "type":  "condition",
+                      "parameters":  {
+                                         "logic":  "if (input?.llm?.answer) { /* LLM returned content */ } else if (Array.isArray(input?.results) \u0026\u0026 input.results.length \u003e 0) { /* search results exist but LLM empty */ } else { /* nothing found */ }"
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  120,
+                                       "x":  1920
+                                   },
+                      "name":  "Attach Metadata",
+                      "id":  "action-metadata",
+                      "type":  "action",
+                      "parameters":  {
+                                         "results":  "{{item.results}}",
+                                         "steps":  "{{nodes.plan-actions.output.steps}}",
+                                         "loopIteration":  "{{item.loopIteration}}",
+                                         "httpStatus":  "{{item.httpStatus}}",
+                                         "query":  "{{item.query}}",
+                                         "finishReason":  "{{item.llm.finishReason}}",
+                                         "statusProbeStatus":  "{{item.statusProbeStatus}}",
+                                         "status":  "{{nodes.http-status.output.body.json.status}}",
+                                         "route":  "{{item.route}}"
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  120,
+                                       "x":  2160
+                                   },
+                      "name":  "Status Router",
+                      "id":  "condition-status",
+                      "type":  "condition",
+                      "parameters":  {
+                                         "logic":  "if ((input?.httpStatus ?? 0) \u003e= 400 || (input?.statusProbeStatus ?? 0) \u003e= 400) { /* HTTP failure */ } else if ((input?.loopIteration ?? 1) \u003e= 3 || input?.status === \"complete\" || input?.llm?.finishReason === \"stop\") { /* done */ } else { /* pending or finish_reason */ }"
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  60,
+                                       "x":  2400
+                                   },
+                      "name":  "Mark Complete",
+                      "id":  "action-complete",
+                      "type":  "action",
+                      "parameters":  {
+                                         "status":  "complete"
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  300,
+                                       "x":  1920
+                                   },
+                      "name":  "Mark Retry",
+                      "id":  "action-retry",
+                      "type":  "action",
+                      "parameters":  {
+                                         "status":  "retrying",
+                                         "note":  "LLM empty; retrying with higher temperature",
+                                         "route":  "retry_llm"
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  300,
+                                       "x":  2160
+                                   },
+                      "name":  "Retry Summary",
+                      "id":  "llm-retry",
+                      "type":  "llm",
+                      "parameters":  {
+                                         "url":  "https://api.deepseek.com/chat/completions",
+                                         "retryDelayMs":  800,
+                                         "retries":  1,
+                                         "maxTokens":  360,
+                                         "timeoutMs":  18000,
+                                         "apiKey":  "sk-2c9d35e22351463b97e0af0ebf23f170",
+                                         "system":  "Be brief but ensure at least one actionable insight.",
+                                         "model":  "deepseek-chat",
+                                         "prompt":  "Retry summary for \"{{nodes.action-collect.output.query}}\" using results: {{nodes.action-collect.output.results}}. Focus on key findings.",
+                                         "temperature":  0.55
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  300,
+                                       "x":  2400
+                                   },
+                      "name":  "Shape Retry Output",
+                      "id":  "action-llm-retry",
+                      "type":  "action",
+                      "parameters":  {
+                                         "query":  "{{nodes.action-collect.output.query}}",
+                                         "results":  "{{nodes.action-collect.output.results}}",
+                                         "loopIteration":  "{{nodes.action-collect.output.loopIteration}}",
+                                         "statusProbeStatus":  "{{nodes.action-collect.output.statusProbeStatus}}",
+                                         "summary":  "{{item.text}}",
+                                         "llm":  {
+                                                     "finishReason":  "{{item.raw.choices.0.finish_reason}}",
+                                                     "model":  "{{item.model}}",
+                                                     "answer":  "{{item.text}}"
+                                                 },
+                                         "route":  "retry_llm",
+                                         "httpStatus":  "{{nodes.action-collect.output.httpStatus}}"
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  420,
+                                       "x":  1920
+                                   },
+                      "name":  "Mark Empty",
+                      "id":  "action-alert",
+                      "type":  "action",
+                      "parameters":  {
+                                         "status":  "missing",
+                                         "message":  "No LLM answer and no search results; alert ops",
+                                         "route":  "alert_empty"
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  60,
+                                       "x":  2640
+                                   },
+                      "name":  "Notify Endpoint",
+                      "id":  "http-notify",
+                      "type":  "http",
+                      "parameters":  {
+                                         "body":  {
+                                                      "loopIteration":  "{{item.loopIteration}}",
+                                                      "httpStatus":  "{{item.httpStatus}}",
+                                                      "finishReason":  "{{item.llm.finishReason}}",
+                                                      "route":  "{{item.route}}",
+                                                      "steps":  "{{nodes.plan-actions.output.steps}}",
+                                                      "status":  "{{item.status}}",
+                                                      "query":  "{{item.query}}"
+                                                  },
+                                         "timeoutMs":  9000,
+                                         "retryDelayMs":  700,
+                                         "method":  "POST",
+                                         "retries":  2,
+                                         "url":  "https://httpbin.org/post",
+                                         "headers":  {
+                                                         "Content-Type":  "application/json"
+                                                     }
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  180,
+                                       "x":  2400
+                                   },
+                      "name":  "Notify Pending",
+                      "id":  "http-notify-pending",
+                      "type":  "http",
+                      "parameters":  {
+                                         "body":  {
+                                                      "loopIteration":  "{{item.loopIteration}}",
+                                                      "finishReason":  "{{item.llm.finishReason}}",
+                                                      "note":  "pending/finish_reason",
+                                                      "route":  "{{item.route}}",
+                                                      "status":  "{{item.status}}",
+                                                      "query":  "{{item.query}}"
+                                                  },
+                                         "timeoutMs":  9000,
+                                         "retryDelayMs":  700,
+                                         "method":  "POST",
+                                         "retries":  2,
+                                         "url":  "https://httpbin.org/post",
+                                         "headers":  {
+                                                         "Content-Type":  "application/json"
+                                                     }
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  420,
+                                       "x":  2400
+                                   },
+                      "name":  "Failure Probe",
+                      "id":  "http-fail",
+                      "type":  "http",
+                      "parameters":  {
+                                         "method":  "GET",
+                                         "url":  "https://deelay.me/2500/https://httpbin.org/status/503",
+                                         "retries":  2,
+                                         "timeoutMs":  8000,
+                                         "retryDelayMs":  600
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  60,
+                                       "x":  2880
+                                   },
+                      "name":  "LLM OK",
+                      "id":  "end-llm",
+                      "type":  "end",
+                      "parameters":  {
+
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  180,
+                                       "x":  2640
+                                   },
+                      "name":  "Retry Path",
+                      "id":  "end-retry",
+                      "type":  "end",
+                      "parameters":  {
+
+                                     }
+                  },
+                  {
+                      "position":  {
+                                       "y":  420,
+                                       "x":  2640
+                                   },
+                      "name":  "Empty Path",
+                      "id":  "end-empty",
+                      "type":  "end",
+                      "parameters":  {
+
+                                     }
+                  }
+              ]
+}

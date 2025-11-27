@@ -1,0 +1,34 @@
+{
+  "nodes": [
+    {
+      "id": "trigger-1",
+      "type": "trigger",
+      "name": "Manual start",
+      "parameters": {},
+      "position": { "x": 0, "y": 0 }
+    },
+    {
+      "id": "http-1",
+      "type": "http",
+      "name": "Fetch todo",
+      "parameters": {
+        "method": "GET",
+        "url": "https://jsonplaceholder.typicode.com/todos/1"
+      },
+      "position": { "x": 240, "y": 0 }
+    },
+    {
+      "id": "end-1",
+      "type": "end",
+      "name": "Done",
+      "parameters": {},
+      "position": { "x": 480, "y": 0 }
+    }
+  ],
+  "connections": [
+    { "source": "trigger-1", "sourceHandle": "out-1", "target": "http-1", "targetHandle": "in-1" },
+    { "source": "http-1", "sourceHandle": "out-1", "target": "end-1", "targetHandle": "in-1" }
+  ],
+  "active": false,
+  "settings": {}
+}
